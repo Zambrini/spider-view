@@ -58,7 +58,8 @@ def pictures(original, native, cut, start, first=0, stop=COUNT):
 
 def yuv(graph):
     return (graph + f';[rgb]scale=1920:1080:flags={FLAGS}:in_range=full:out_range=tv:'
-            'out_color_matrix=bt709,format=yuv420p,setsar=1[out]')
+            'out_color_matrix=bt709,format=yuv420p,setsar=1,'
+            'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[out]')
 
 
 def encode(original, native, cut, start, output):
@@ -79,7 +80,8 @@ def encode(original, native, cut, start, output):
              *inputs, '-i', SOUND, '-filter_complex', yuv(graph), '-map', '[out]',
              '-map', f'{audio_index}:a:0', '-fps_mode', 'cfr', '-r', FPS, '-t', film.SECONDS,
              '-c:v', 'libx264', '-threads', min(os.cpu_count() or 1, 8), '-preset', 'slower',
-             '-crf', 15, '-tune', 'film', '-x264-params', 'rc-lookahead=36:ref=4',
+             '-crf', 15, '-tune', 'film',
+             '-x264-params', 'rc-lookahead=36:ref=4:colorprim=bt709:transfer=bt709:colormatrix=bt709',
              '-pix_fmt', 'yuv420p', '-profile:v', 'high', '-colorspace', 'bt709',
              '-color_trc', 'bt709', '-color_primaries', 'bt709', '-color_range', 'tv',
              '-g', 2*FPS, '-c:a', 'aac', '-b:a', '256k', '-ar', 48000,

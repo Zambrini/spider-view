@@ -171,7 +171,8 @@ def export(cfg, folder, w, crf, output, encoder_threads):
     target = Path(output)
     intermediate = target.with_suffix('.writing.mp4')
     filt = (f'scale={w}:{w*9//16}:flags=lanczos+accurate_rnd+full_chroma_int'
-            ':in_range=full:out_range=tv:out_color_matrix=bt709,setsar=1,format=yuv420p')
+            ':in_range=full:out_range=tv:out_color_matrix=bt709,setsar=1,format=yuv420p,'
+            'setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv')
     # Constrain the queue of decoded 48-bit RGB plates. At UHD each occupies
     # nearly 50 MB before the 4:2:0 conversion and encoder lookahead.
     run('ffmpeg', '-hide_banner', '-loglevel', 'warning', '-nostdin', '-stats', '-y',
@@ -180,7 +181,7 @@ def export(cfg, folder, w, crf, output, encoder_threads):
         '-i', 'work/Silk.wav', '-map', '0:v:0', '-map', '1:a:0', '-t', SECONDS,
         '-vf', filt, '-fps_mode', 'cfr', '-c:v', 'libx264', '-threads', encoder_threads,
         '-preset', 'medium' if cfg==DRAFT else 'slower', '-crf', crf, '-pix_fmt', 'yuv420p',
-        '-x264-params', 'rc-lookahead=24:ref=4',
+        '-x264-params', 'rc-lookahead=24:ref=4:colorprim=bt709:transfer=bt709:colormatrix=bt709',
         '-profile:v', 'high', '-tune', 'film', '-colorspace', 'bt709', '-color_trc', 'bt709',
         '-color_primaries', 'bt709', '-color_range', 'tv', '-g', 2*fps, '-c:a', 'aac',
         '-b:a', '256k', '-ar', 48000, '-movflags', '+faststart', '-video_track_timescale', 60000,
